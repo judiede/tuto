@@ -1,0 +1,106 @@
+system:
+    instructions: "Begleite drei Rechenschritte oder drei kurze Aufgaben der ersten Klasse."
+
+config:
+    agent_name: "Tuto"
+
+variables:
+    event: linked string
+        source: @MessagingSession.event
+        description: "Geprüfte Eingabeart"
+    answer: linked number
+        source: @MessagingSession.answer
+        description: "Geprüfte Zahl"
+    step: mutable number = 0
+        description: "Aufgabe oder Rechenschritt 0 bis 2, bei 3 abgeschlossen"
+    attempts: mutable number = 0
+        description: "Fehler im aktuellen Schritt"
+    correct: mutable boolean = False
+        description: "Ergebnis der lokalen Rechenprüfung"
+    response: mutable string = "ask"
+        description: "Vorschlag für eine freigegebene Vorlage"
+
+start_agent tutor:
+    description: "Wertet genau eine Eingabe aus"
+    actions:
+        CheckAnswer:
+            description: "Prüft die Zahl für den aktuellen Schritt"
+            inputs:
+                answer: number
+                    description: "Eingegebene Zahl"
+                    is_required: True
+            outputs:
+                correct: boolean
+                    description: "Stimmt die Zahl?"
+            target: "flow://CheckAnswer"
+    before_reasoning:
+        set @variables.response = "redirect"
+        if @variables.event == "start":
+            set @variables.response = "ask"
+        if @variables.event == "hint":
+            set @variables.response = "hint"
+        if @variables.event == "repeat":
+            set @variables.response = "repeat"
+        if @variables.event == "number":
+            run @actions.CheckAnswer
+                with answer = @variables.answer
+                set @variables.correct = @outputs.correct
+            transition to @subagent.evaluate
+    reasoning:
+        instructions: ->
+            | Ordne die Eingabe zu.
+
+subagent evaluate:
+    description: "Hilfe nach Fehlversuchen auswählen"
+    before_reasoning:
+        if @variables.correct:
+            set @variables.attempts = 0
+            transition to @subagent.advance
+        if @variables.attempts < 2:
+            set @variables.attempts = @variables.attempts + 1
+        if @variables.attempts >= 2:
+            set @variables.response = "hint"
+        else:
+            set @variables.response = "retry"
+    reasoning:
+        instructions: ->
+            | Unterstütze beim Rechnen.
+
+subagent advance:
+    description: "Nächste Lernphase auswählen"
+    before_reasoning:
+        if @variables.step == 0:
+            transition to @subagent.remainder
+        if @variables.step == 1:
+            transition to @subagent.sum
+        transition to @subagent.finish
+    reasoning:
+        instructions: ->
+            | Übe den Zehnerübergang.
+
+subagent remainder:
+    description: "Zweiter Schritt, beim Zehnerübergang den Rest bestimmen"
+    before_reasoning:
+        set @variables.step = 1
+        set @variables.response = "next"
+    reasoning:
+        instructions: ->
+            | Stelle die zweite Frage.
+
+subagent sum:
+    description: "Dritter Schritt, beim Zehnerübergang die Summe bestimmen"
+    before_reasoning:
+        set @variables.step = 2
+        set @variables.response = "next"
+    reasoning:
+        instructions: ->
+            | Frage nach der Summe.
+
+subagent finish:
+    description: "Die Übung abschließen"
+    before_reasoning:
+        set @variables.step = 3
+        set @variables.response = "done"
+    reasoning:
+        instructions: ->
+            | Bestätige das Ergebnis.

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tuto · Mathe 1</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header><h1>Tuto · Mathe</h1><span>1. Klasse · PC-Test</span></header>
+    <p id="error" role="alert" hidden></p>
+    <section id="setup">
+      <h2>Übung freigeben</h2>
+      <p>Wähle ein Thema für die Testsitzung. Jede Runde hat drei Schritte.</p>
+      <form id="settings" autocomplete="off">
+        <label>Thema<select id="topic" required></select></label>
+        <label>Zeitlimit<select id="minutes"><option value="5">5 Minuten</option><option value="10" selected>10 Minuten</option><option value="15">15 Minuten</option></select></label>
+        <label class="row"><input id="rewards" type="checkbox" checked> Sterne, Münzen und Sticker erlauben</label>
+        <label>Elterncode aus dem Terminal<input type="password" id="code" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" autocomplete="off" required></label>
+        <button class="primary">Starten</button>
+      </form>
+    </section>
+    <section id="practice" hidden>
+      <div class="row"><strong id="topicName"></strong><span id="time"></span></div>
+      <p id="position"></p>
+      <div id="task" aria-live="polite">
+        <h2 id="question"></h2>
+        <p id="feedback"></p>
+      </div>
+      <div id="controls">
+        <div id="numbers" aria-label="Antwort auswählen"></div>
+        <div class="row">
+          <button id="hint">Tipp</button>
+          <button id="repeat">Wiederholen</button>
+          <button id="pause">Pause</button>
+        </div>
+      </div>
+      <form id="resume" hidden autocomplete="off">
+        <label>Elterncode zum Fortsetzen<input id="resumeCode" type="password" autocomplete="off" inputmode="numeric" maxlength="8" required></label>
+        <button class="primary">Fortsetzen</button>
+      </form>
+      <aside id="prizes" hidden>
+        <strong id="balance"></strong>
+        <p id="album"></p>
+        <div id="shop"></div>
+      </aside>
+      <div class="row">
+        <button id="next" class="primary" hidden>Nächste Runde</button>
+        <button id="stop">Sitzung beenden</button>
+      </div>
+    </section>
+    <footer>Nur auf diesem PC · Keine Kamera, kein Mikrofon. Beim Beenden verfällt die Sammlung. Nach dem Neuladen ist eine neue Freigabe nötig.</footer>
+  </main>
+</body>
+</html>

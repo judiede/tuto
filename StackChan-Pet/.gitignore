@@ -1,0 +1,17 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+*.db
+*.sqlite*
+models/
+recordings/
+.local/
+dist/
+coverage/
+*.bin
+*.wav
+*.opus
+.venv/
+__pycache__/

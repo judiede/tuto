@@ -1,0 +1,5 @@
+start_agent broken
+    reasoning:
+        instructions: ->
+            if @variables.:
+                set =

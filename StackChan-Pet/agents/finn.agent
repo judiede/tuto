@@ -1,0 +1,32 @@
+system:
+    instructions: "Begleite eine Rechenübung auf Deutsch."
+
+config:
+    agent_name: "Finn"
+
+variables:
+    attempts: mutable number = 0
+        description: "Fehler im aktuellen Rechenschritt"
+    wants_hint: linked boolean
+        source: @MessagingSession.wants_hint
+        description: "Die lokale Eingabeprüfung meldet eine Bitte um einen Tipp."
+    wrong_answer: linked boolean
+        source: @MessagingSession.wrong_answer
+        description: "Der lokale Rechendienst bestätigt eine falsche Zahl."
+    response: mutable string = "ask"
+        description: "Vorschlag für eine freigegebene Antwortvorlage"
+
+start_agent tutor:
+    description: "Wählt eine Reaktion auf die Eingabe aus"
+    before_reasoning:
+        set @variables.response = "ask"
+        if @variables.wrong_answer:
+            set @variables.attempts = @variables.attempts + 1
+            set @variables.response = "retry"
+        if @variables.attempts >= 2:
+            set @variables.response = "hint"
+        if @variables.wants_hint:
+            set @variables.response = "hint"
+    reasoning:
+        instructions: ->
+            | Unterstütze das Kind beim Rechnen.
